@@ -27,6 +27,8 @@ def handler(event, context):
     if uri.startswith('/go/discord'):
         # Discord invite URL as of 2025-04-07
         return redirect('https://discord.gg/G6QMVM3mCd')
+    if uri.startswith('/go/patreon'):
+        return redirect('https://www.patreon.com/sondehub/')
     if uri.startswith('/go/areglaunch'):
         return redirect('https://amateur.sondehub.org/#!mt=Mapnik&mz=9&qm=6h&mc=-34.83385,139.5003&q=HORUS,VK5ARG,HORUS-2,VK5ARG-Wenet')
     if uri.startswith('/go/aregimages'):
