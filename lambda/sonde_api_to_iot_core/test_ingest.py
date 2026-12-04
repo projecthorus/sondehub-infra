@@ -3,7 +3,7 @@ from . import *
 
 
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 # mock out context
 class fakeContext:
@@ -371,12 +371,16 @@ class TestIngestion(unittest.TestCase):
 
     # Generic test for software not on our allow list.
     def test_bad_software_allow_list(self):
+        logs.put_log_events = MagicMock(return_value={'nextSequenceToken':1}) # should probably do this a better way
         payload = copy.deepcopy(example_body)
         payload[0]["datetime"] = datetime.datetime.now(datetime.UTC).isoformat()
         payload[0]["software_name"] = "radioslop_decoder" 
         payload[0]["software_version"] = "1.3.37"
         payload[0]["type"] = "RS41"
         output = lambda_handler(compress_payload(payload), fakeContext())
+        logs.put_log_events.assert_called_once()
+        self.assertEqual(logs.put_log_events.mock_calls[0][2]['logGroupName'],"/ingestion/telm")
+        self.assertEqual(json.loads(logs.put_log_events.mock_calls[0][2]['logEvents'][0]['message'])['software_name'],'radioslop_decoder')
         sns.publish.assert_not_called()
         body_decode = json.loads(output["body"])
         self.assertEqual(body_decode["message"], "some or all payloads could not be processed")

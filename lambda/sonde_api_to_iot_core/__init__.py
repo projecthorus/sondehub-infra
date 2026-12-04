@@ -23,13 +23,39 @@ DROP_RATIO = 2
 
 logs = boto3.client('logs')
 sequenceToken = None
-
+telmLogToken = None
 
 def set_connection_header(request, operation_name, **kwargs):
     request.headers['Connection'] = 'keep-alive'
 
 sns = boto3.client("sns",region_name="us-east-1")
 sns.meta.events.register('request-created.sns', set_connection_header)
+
+def log_telm(packets, stream_name):
+    log_group_name = "/ingestion/telm"
+    global telmLogToken
+    if not telmLogToken:
+        try:
+            log_stream = logs.create_log_stream(
+            logGroupName=log_group_name,
+            logStreamName=stream_name
+        )
+        except: # ignore times we fail to create a log_stream - its probably already created
+            pass
+    try:
+        response = logs.put_log_events(
+            logGroupName=log_group_name,
+            logStreamName=stream_name,
+            logEvents=[
+                {
+                    'timestamp': time.time_ns() // 1_000_000,
+                    'message': json.dumps(packet)
+                } for packet in packets
+            ]
+        )
+        telmLogToken = response['nextSequenceToken']
+    except:
+        traceback.print_exc()
 
 def handle_error(message, event, stream_name):
     global sequenceToken
@@ -74,7 +100,6 @@ def handle_error(message, event, stream_name):
             ]
         )
         sequenceToken = response['nextSequenceToken']
-    print(sequenceToken)
 
 def z_check(data, threshold):
     outliers = []
@@ -375,7 +400,7 @@ def telemetry_filter(telemetry):
     ]
 
     if telemetry["software_name"] not in allowed_sonde_software:
-        return ("errors", "This software is unknown to us! Please ask the software developer to refer to https://github.com/projecthorus/sondehub-infra/wiki/Sonde-Telemetry-Validation, then contact us at support@sondehub.org or on sondehub.org/go/discord for data validation.")
+        return ("not_supported", "This software is unknown to us! Please ask the software developer to refer to https://github.com/projecthorus/sondehub-infra/wiki/Sonde-Telemetry-Validation, then contact us at support@sondehub.org or on sondehub.org/go/discord for data validation.")
     
     # Software Version Checks for some software.
     if "iMet-4" ==  telemetry["type"] or "iMet-1" ==  telemetry["type"]:
@@ -431,12 +456,12 @@ def telemetry_filter(telemetry):
             return ("errors", "OpenWXSDR versions <1.0.62 are blocked - please update!") 
 
         if not telemetry["type"] in ["RS41", "DFM", "M20", "M10", "RS92"]:
-            return ("errors", "OpenWXSDR uploads for some sonde types are blocked until data validation has been performed.")
+            return ("not_supported", "OpenWXSDR uploads for some sonde types are blocked until data validation has been performed.")
 
     # 2026-06-11 - Block Non-RS41 data from OpenWebRX until we have proof of data quality.
     if 'OpenWebRX' in telemetry["software_name"]:
         if 'RS41' not in telemetry['type']:
-            return ('errors', "Non-RS41 uploads from OpenWebRX are currently blocked until data quality analysis has been conducted.")
+            return ('not_supported', "Non-RS41 uploads from OpenWebRX are currently blocked until data quality analysis has been conducted.")
 
     # 2026-07-31 - rtlsdr_multisonde_go now allowed to upload RS41 data
     if 'rtlsdr_multisonde_go' in telemetry["software_name"]:
@@ -444,15 +469,15 @@ def telemetry_filter(telemetry):
             return ("errors", "rtlsdr_multisonde_go versions <0.2.0 are blocked - please update!") 
 
         if not telemetry["type"] in ["RS41"]:
-            return ("errors", "rtlsdr_multisonde_go uploads for some sonde types are blocked until data validation has been performed.")
+            return ("not_supported", "rtlsdr_multisonde_go uploads for some sonde types are blocked until data validation has been performed.")
 
     # 2026-07-31 - SondeFox
     if 'SondeFox' in telemetry["software_name"]:
         if not telemetry["type"] in ["DFM", "RS41"]:
-            return ("errors", "SondeFox uploads for some sonde types are blocked until data validation has been performed.")
+            return ("not_supported", "SondeFox uploads for some sonde types are blocked until data validation has been performed.")
 
     if "dev" in telemetry:
-        return ("errors", "All checks passed however payload contained dev flag so will not be uploaded to the database")
+        return ("not_supported", "All checks passed however payload contained dev flag so will not be uploaded to the database")
 
     return (_telemetry_bad, _telemetry_bad_desc)
 
@@ -523,6 +548,7 @@ def upload(event, context, orig_event):
     first = False
     errors = []
     warnings = []
+    not_supported = []
 
     # perform z check
     payload_serials = defaultdict(list)
@@ -589,8 +615,11 @@ def upload(event, context, orig_event):
                 "warning_message": message,
                 "payload": payload
             })
+
+        if status == "not_supported":
+            not_supported.append(payload)
         
-        if status == "errors":
+        if status in ["errors","not_supported"]:
             errors.append({
                 "error_message": message,
                 "payload": payload
@@ -613,7 +642,8 @@ def upload(event, context, orig_event):
                     )
 
             to_sns.append(payload)
-
+    if not_supported:
+        log_telm(not_supported, context.log_stream_name)
     # if to_sns:
     #     last = to_sns.pop()
     #     to_sns = to_sns[::3]
