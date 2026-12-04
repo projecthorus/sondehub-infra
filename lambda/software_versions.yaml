@@ -1,0 +1,130 @@
+radiosonde_auto_rx:
+  url: "https://github.com/projecthorus/radiosonde_auto_rx/wiki"
+  version_parser: threenumber_version
+  minimum_version: [1,5,10]
+  types: &allow_all_types
+    RS41: 
+    RS92:
+    M10:
+    M20:
+    DFM:
+    PS-15:
+    iMS-100:
+    RS-11G:
+    MRZ:
+    C50:
+    LMS:
+    MTS01:
+    WxR:
+    CF-06:
+    GTH6:
+    RD41:
+    RD94:
+    WxR-301D:
+    iMet-1:
+    iMet-4:
+    LMS6-403:
+    iMet-50:
+    SRS-C50:
+    iMet-54:
+
+
+rdzTTGOsonde:
+  url: https://github.com/dl9rdz/rdz_ttgo_sonde
+  version_parser: rdz_ttgo_version
+  minimum_version:
+    dev:    [20250523,  0, 0] # Earliest dev version
+    main:   [0,        98, 0] # Earliest main version
+    devel:  [20230427,  0, 0] # Minimum with DFM fixes.
+    master: [0,         9, 3] # Minimum with DFM fixes.
+  types: 
+    <<: *allow_all_types
+
+dxlAPRS-SHUE:
+  url: https://github.com/Eshco93/dxlAPRS-SHUE
+  minimum_version: [1,1,2]
+  version_parser: threenumber_version
+  types: 
+    <<: *allow_all_types
+  
+SondeMonitor:
+  url: https://www.coaa.co.uk/sondemonitor.htm
+  minimum_version: [6,2,8,8]
+  version_parser: fournumber_version
+  types: 
+    RS41:
+    DFM:
+    M10:
+    M20:
+
+RS41Tracker:
+  url: https://escursioni.altervista.org/Radiosonde/
+  minimum_version: [2,6,0]
+  version_parser: threenumber_version
+  types:
+    RS41:
+
+SDRangel:
+  url: https://www.sdrangel.org/
+  minimum_version: [7,27,2]
+  version_parser: threenumber_version
+  types:
+    RS41:
+
+OpenWebRX:
+  url: https://github.com/luarvique/openwebrx
+  minimum_version: [0,0,0]
+  version_parser: threenumber_version
+  types:
+    RS41:
+
+DsRS41Tracker:
+  url: https://github.com/novarobot/DsRS41Tracker
+  minimum_version: [0,1,31]
+  version_parser: threenumber_version
+  types:
+    RS41:
+
+OpenWXSDR:
+  url: https://github.com/DL2MF/OpenWXSDR
+  minimum_version: [1,0,62]
+  version_parser: threenumber_version
+  removed_fields:
+    - snr
+    - rssi
+  types:
+    DFM:
+    M10:
+    RS92:
+
+SondeFox:
+  url: https://sondefox.com/
+  minimum_version: [0,15,5]
+  version_parser: threenumber_version
+  types:
+    RS41:
+    DFM: 
+
+rtlsdr_multisonde_go:
+  minimum_version: [0,2,0]
+  version_parser: threenumber_version
+  types:
+    RS41:
+
+
+gsnext-rdz:
+  # (no link)
+  # Ongoing development of ttgo software by rdz_ttgo developer
+  # Placing a certain level of trust on the developer that they do the right thing...
+  minimum_version: [1,3,0]
+  version_parser: threenumber_version
+  types:
+    <<: *allow_all_types
+
+SondeChase:
+  url: https://github.com/hieuha/CardputerZero-Sondechase
+  minimum_version: [0,9,0]
+  version_parser: threenumber_version
+  types:
+    RS41:
+

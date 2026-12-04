@@ -29,7 +29,7 @@ jobs:
           AWS_REGION: us-east-1
           AWS_DEFAULT_REGION: us-east-1
         run: |  
-          coverage run -m pytest  -v -s --junit-xml=tests.xml
+          coverage run -m pytest  -v -s --junit-xml=tests.xml --ignore=sonde_api_to_iot_core/vendor
       - name: Publish Test Results
         uses: EnricoMi/publish-unit-test-result-action@v2
         if: (!cancelled())
