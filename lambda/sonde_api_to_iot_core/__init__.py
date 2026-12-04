@@ -406,7 +406,7 @@ def telemetry_filter(telemetry):
         return ("not_supported", "This software is unknown to us! Please ask the software developer to refer to https://github.com/projecthorus/sondehub-infra/wiki/Sonde-Telemetry-Validation, then contact us at support@sondehub.org or on sondehub.org/go/discord for data validation.")
 
     if not is_min_version(telemetry["software_name"],telemetry["software_version"], telemetry["type"]):
-        return ("errors", f"{telemetry["software_name"]} versions ({telemetry["software_version"]}) for {telemetry["type"]} is to old.")
+        return ("not_supported", f"{telemetry["software_name"]} versions ({telemetry["software_version"]}) for {telemetry["type"]} is to old.")
     # Software Version Checks for some software.
 
     if "DFM" in telemetry["type"]:
