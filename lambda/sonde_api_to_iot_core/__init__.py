@@ -19,6 +19,8 @@ from io import BytesIO
 
 import config_handler
 
+from .software import software_versions, is_min_version, parse_threenumber_version
+
 DROP_RATIO = 2
 
 logs = boto3.client('logs')
@@ -400,36 +402,15 @@ def telemetry_filter(telemetry):
         "SondeChase"                # https://github.com/hieuha/CardputerZero-Sondechase
     ]
 
-    if telemetry["software_name"] not in allowed_sonde_software:
+    if telemetry["software_name"] not in software_versions:
         return ("not_supported", "This software is unknown to us! Please ask the software developer to refer to https://github.com/projecthorus/sondehub-infra/wiki/Sonde-Telemetry-Validation, then contact us at support@sondehub.org or on sondehub.org/go/discord for data validation.")
-    
+
+    if not is_min_version(telemetry["software_name"],telemetry["software_version"], telemetry["type"]):
+        return ("errors", f"{telemetry["software_name"]} versions ({telemetry["software_version"]}) for {telemetry["type"]} is to old.")
     # Software Version Checks for some software.
-    if "iMet-4" ==  telemetry["type"] or "iMet-1" ==  telemetry["type"]:
-        if telemetry["software_name"] == "radiosonde_auto_rx":
-            if parse_autorx_version(telemetry["software_version"]) < (1,5,9): 
-                return ("errors",f"Autorx version is out of date and doesn't handle iMet-1 and iMet-4 radiosondes correctly. Please update to 1.5.9 or later")
-    if "M10" in telemetry["type"]:
-        if telemetry["software_name"] == "dxlAPRS-SHUE":
-            if parse_dxlaprs_shue_version(telemetry["software_version"]) < (1,1,2):
-                return ("errors", f"dxlAPRS-SHUE versions below 1.1.2 due not send correct serial numbers for M10 radiosondes. Please update to 1.1.2 or later")
+
     if "DFM" in telemetry["type"]:
-        if telemetry["software_name"] == "SondeMonitor":
-            if parse_sondemonitor_version(telemetry["software_version"]) < (6,2,8,8): 
-                return ("errors",f"SondeMonitor version is out of date and doesn't handle DFM radiosondes correctly. Please update to 6.2.8.8 or later")
-        if telemetry["software_name"] == "rdzTTGOsonde":
-            ttgo_branch, ttgo_version = parse_rdz_ttgo_version(telemetry["software_version"])
-            if ttgo_branch not in ["main", "dev"]: # presume that this is fixed in the new named branch releases
-                if ttgo_branch == "devel":
-                    if ttgo_version < (20230427,0,0):
-                        return ("errors",f"rdzTTGOsonde version is out of date and doesn't handle DFM radiosondes correctly. Please update to master 0.9.3, devel20230427 or later")
-                elif ttgo_branch == "master":
-                    if ttgo_version < (0,9,3):
-                        return ("errors",f"rdzTTGOsonde version is out of date and doesn't handle DFM radiosondes correctly. Please update to master 0.9.3, devel20230427 or later")
-                else:
-                    return ("errors",f"rdzTTGOsonde branch and version was unable to be determined. We are unsure if this version handles DFM sondes correctly. Please update to master 0.9.3, devel20230427 or later")
-        # Check if DFM17->DFM09 misid - https://github.com/projecthorus/sondehub-infra/issues/141
-        # Updated this to catch DFM09 and DFM09P
-        if ("subtype" in telemetry) and ("DFM09" in telemetry["subtype"]):
+       if ("subtype" in telemetry) and ("DFM09" in telemetry["subtype"]):
             try:
                 dfm_serial_int = int(telemetry['serial'])
             except:
@@ -445,74 +426,13 @@ def telemetry_filter(telemetry):
         return ("errors", "Something is wrong with the data your station is uploading, please contact us so we can resolve what is going on. support@sondehub.org")
 
     # radiosonde_auto_rx - Block very old / bogus versions
-    if telemetry["software_name"] == "radiosonde_auto_rx":
-        if parse_autorx_version(telemetry["software_version"]) < (1,5,10): 
-            return ("errors",f"This radiosonde_auto_rx version is out-of-date, please update!")
-        if parse_autorx_version(telemetry["software_version"]) == (1,6,0): 
-            return ("drop", "")
-
-    # OpenWXSDR - Allow RS41, DFM, M10, M20 and RS92 uploads, as these have been verified. Block everything else.
-    if 'OpenWXSDR' in telemetry["software_name"]:
-        if parse_autorx_version(telemetry["software_version"]) < (1,0,62):
-            return ("errors", "OpenWXSDR versions <1.0.62 are blocked - please update!") 
-
-        if not telemetry["type"] in ["DFM", "M20", "M10", "RS92"]:
-            # Removed RS41 on 2026-12-04 due to GPS<->UTC time issues.
-            return ("not_supported", "OpenWXSDR uploads for some sonde types are blocked until data validation has been performed.")
-
-    # 2026-06-11 - Block Non-RS41 data from OpenWebRX until we have proof of data quality.
-    if 'OpenWebRX' in telemetry["software_name"]:
-        if 'RS41' not in telemetry['type']:
-            return ('not_supported', "Non-RS41 uploads from OpenWebRX are currently blocked until data quality analysis has been conducted.")
-
-    # 2026-07-31 - rtlsdr_multisonde_go now allowed to upload RS41 data
-    if 'rtlsdr_multisonde_go' in telemetry["software_name"]:
-        if parse_autorx_version(telemetry["software_version"]) < (0,2,0):
-            return ("errors", "rtlsdr_multisonde_go versions <0.2.0 are blocked - please update!") 
-
-        if not telemetry["type"] in ["RS41"]:
-            return ("not_supported", "rtlsdr_multisonde_go uploads for some sonde types are blocked until data validation has been performed.")
-
-    # 2026-07-31 - SondeFox
-    if 'SondeFox' in telemetry["software_name"]:
-        if not telemetry["type"] in ["DFM", "RS41"]:
-            return ("not_supported", "SondeFox uploads for some sonde types are blocked until data validation has been performed.")
+    if telemetry["software_name"] == "radiosonde_auto_rx" and parse_threenumber_version(telemetry["software_version"]) == (1,6,0): 
+        return ("drop", "")
 
     if "dev" in telemetry:
         return ("not_supported", "All checks passed however payload contained dev flag so will not be uploaded to the database")
 
     return (_telemetry_bad, _telemetry_bad_desc)
-
-def parse_sondemonitor_version(version):
-    try:
-        m = re.search(r'(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?', version)
-        return tuple([int(x if x != None else 0) for x in m.groups()])
-    except:
-        return (0,0,0,0)
-
-def parse_autorx_version(version):
-    try:
-        m = re.search(r'(\d+)\.(\d+)(?:\.(\d+))?', version)
-        return tuple([int(x if x != None else 0) for x in m.groups()])
-    except:
-        return (0,0,0)
-
-def parse_rdz_ttgo_version(version):
-    try:
-        # RDZ TTGO has two branches, master and devel, however there are also a bunch of other custom versions
-        # devel20230829, master_v0.9.3, master_v0.9.2, devel20230427, devLZ20230812, devel20230829.NE, Alex_ver_2.7_M, multich_v3
-        # in the cases that don't match develxxxx or master_vxxxx format we'll give a 0,0,0 version here
-        m = re.search(r'([a-zA-Z_]+?)(?:_v)?(\d+)(?:\.(\d+))?(?:\.(\d+))?', version)
-        return (m.groups()[0],tuple([int(x if x != None else 0) for x in m.groups()[1:]]))
-    except:
-        return ("unknown", (0,0,0))
-
-def parse_dxlaprs_shue_version(version):
-    try:
-        m = re.search(r'(\d+)\.(\d+)(?:\.(\d+))?', version)
-        return tuple([int(x if x != None else 0) for x in m.groups()])
-    except:
-        return (0,0,0)
 
 def post(payload):
     compressed = BytesIO()
