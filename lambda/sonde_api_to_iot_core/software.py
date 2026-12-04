@@ -44,14 +44,6 @@ def check_rdz_ttgo_version(version,min_version):
     except:
         return False
 
-def check_dxlaprs_shue_version(version,min_version):
-    min_version = tuple(min_version)
-    try:
-        m = re.search(r'(\d+)\.(\d+)(?:\.(\d+))?', version)
-        return tuple([int(x if x != None else 0) for x in m.groups()]) >= min_version
-    except:
-        return False
-
 @dataclass
 class Software():
     version_parser: function
@@ -65,7 +57,6 @@ class Software():
         self.version_checker = {
             "fournumber_version": check_fournumber_version,
             "rdz_ttgo_version": check_rdz_ttgo_version,
-            "dxlaprs_shue_version": check_dxlaprs_shue_version,
             "threenumber_version": check_threenumber_version
         }[self.version_parser]
 
