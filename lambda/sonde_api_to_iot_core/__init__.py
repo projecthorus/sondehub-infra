@@ -396,7 +396,8 @@ def telemetry_filter(telemetry):
         "OpenWXSDR",                # https://github.com/DL2MF/OpenWXSDR
         "SondeFox",                 # (no link)
         "rtlsdr_multisonde_go",     # (no link)
-        "gsnext-rdz"                # (no link)
+        "gsnext-rdz",               # (no link)
+        "SondeChase"                # https://github.com/hieuha/CardputerZero-Sondechase
     ]
 
     if telemetry["software_name"] not in allowed_sonde_software:
@@ -455,7 +456,8 @@ def telemetry_filter(telemetry):
         if parse_autorx_version(telemetry["software_version"]) < (1,0,62):
             return ("errors", "OpenWXSDR versions <1.0.62 are blocked - please update!") 
 
-        if not telemetry["type"] in ["RS41", "DFM", "M20", "M10", "RS92"]:
+        if not telemetry["type"] in ["DFM", "M20", "M10", "RS92"]:
+            # Removed RS41 on 2026-12-04 due to GPS<->UTC time issues.
             return ("not_supported", "OpenWXSDR uploads for some sonde types are blocked until data validation has been performed.")
 
     # 2026-06-11 - Block Non-RS41 data from OpenWebRX until we have proof of data quality.

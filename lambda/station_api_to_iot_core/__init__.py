@@ -79,7 +79,8 @@ def lambda_handler(event, context):
         "OpenWXSDR",                # https://github.com/DL2MF/OpenWXSDR
         "SondeFox",                 # (no link)
         "rtlsdr_multisonde_go",     # (no link)
-        "gsnext-rdz"                # (no link)
+        "gsnext-rdz",               # (no link)
+        "SondeChase"                # https://github.com/hieuha/CardputerZero-Sondechase
     ]
 
     if payload["software_name"] not in allowed_sonde_software:

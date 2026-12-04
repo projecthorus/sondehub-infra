@@ -284,7 +284,8 @@ class TestIngestion(unittest.TestCase):
         payload[0]["datetime"] = datetime.datetime.now(datetime.UTC).isoformat()
         payload[0]["software_name"] = "OpenWXSDR" 
         payload[0]["software_version"] = "1.0.62"
-        payload[0]["type"] = "RS41"
+        payload[0]["type"] = "M20"
+        payload[0]["serial"] = "607-2-01073"
         output = lambda_handler(compress_payload(payload), fakeContext())
         sns.publish.assert_called()
         self.assertEqual(output["body"], "^v^ telm logged")
