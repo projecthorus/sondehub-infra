@@ -94,10 +94,8 @@ OpenWXSDR:
     - rssi
   types:
     DFM:
-    M20:
     M10:
     RS92:
-    RS41: [2,0,19]
 
 SondeFox:
   url: https://sondefox.com/
