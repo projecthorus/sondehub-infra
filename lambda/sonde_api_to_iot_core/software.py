@@ -1,5 +1,5 @@
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 import re 
 import logging
@@ -49,7 +49,7 @@ class Software():
     version_parser: function
     minimum_version: list | dict
     types: dict
-    removed_fields: Optional[list[str]] = None
+    removed_fields: list[str] = field(default_factory=list)
     url: Optional[str] = None
 
         
@@ -68,8 +68,10 @@ def is_min_version(software_name, software_version, radiosonde_type):
         return False
 
     min_version = software.types[radiosonde_type] or software.minimum_version
-    logging.warning(f"Software ({software_name}) is too old ({software_version}) for ({radiosonde_type}). Min version {min_version}")
-    return software.version_checker(software_version,min_version)
+    version_ok = software.version_checker(software_version,min_version)
+    if not version_ok:
+            logging.warning(f"Software ({software_name}) is too old ({software_version}) for ({radiosonde_type}). Min version {min_version}")
+    return version_ok
         
 
 

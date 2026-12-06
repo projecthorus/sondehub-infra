@@ -382,33 +382,21 @@ def telemetry_filter(telemetry):
 
 
     # Software allow-list - run this before doing any of the other checks.
-    # Eventually we should expand this to include:
-    #   - Minimum allowed version (and probably a reference to a suitable version parser function)
-    #   - Allowed radiosonde types (or 'all')
-    #   - Any fields we should strip from data (e.g. if we know there are issues with some data fields, like SNR or PTU)
-    allowed_sonde_software = [
-        "radiosonde_auto_rx",       # https://github.com/projecthorus/radiosonde_auto_rx/wiki
-        "rdzTTGOsonde",             # https://github.com/dl9rdz/rdz_ttgo_sonde
-        "dxlAPRS-SHUE",             # https://github.com/Eshco93/dxlAPRS-SHUE
-        "SondeMonitor",             # https://www.coaa.co.uk/sondemonitor.htm
-        "RS41Tracker",              # https://escursioni.altervista.org/Radiosonde/
-        "SDRangel",                 # https://www.sdrangel.org/
-        "OpenWebRX",                # https://github.com/luarvique/openwebrx
-        "DsRS41Tracker",            # https://github.com/novarobot/DsRS41Tracker
-        "OpenWXSDR",                # https://github.com/DL2MF/OpenWXSDR
-        "SondeFox",                 # (no link)
-        "rtlsdr_multisonde_go",     # (no link)
-        "gsnext-rdz",               # (no link)
-        "SondeChase"                # https://github.com/hieuha/CardputerZero-Sondechase
-    ]
-
+    # The list of allowed software and versions is now here: 
+    # https://github.com/projecthorus/sondehub-infra/blob/main/lambda/software_versions.yaml
     if telemetry["software_name"] not in software_versions:
         return ("not_supported", "This software is unknown to us! Please ask the software developer to refer to https://github.com/projecthorus/sondehub-infra/wiki/Sonde-Telemetry-Validation, then contact us at support@sondehub.org or on sondehub.org/go/discord for data validation.")
 
+    # Check for minimum versions for different types.
     if not is_min_version(telemetry["software_name"],telemetry["software_version"], telemetry["type"]):
         return ("not_supported", f"{telemetry["software_name"]} versions ({telemetry["software_version"]}) for {telemetry["type"]} is to old.")
-    # Software Version Checks for some software.
 
+    # Remove any fields that we don't trust.
+    for _field in software_versions[telemetry["software_name"]].removed_fields:
+        if _field in telemetry:
+            telemetry.pop(_field)
+
+    # Handle some mis-idenfications of DFM sonde types (typically this is from the abandoned dxlAPRS-SHUE software)
     if "DFM" in telemetry["type"]:
        if ("subtype" in telemetry) and ("DFM09" in telemetry["subtype"]):
             try:
@@ -425,7 +413,7 @@ def telemetry_filter(telemetry):
     if telemetry["uploader_callsign"] in ["M00ON-5", "LEKUKU", "BS144", "Carlo-12", "GAB1", "FEJ-5", "KR001", "KR009", "S56FEJ-5"]:
         return ("errors", "Something is wrong with the data your station is uploading, please contact us so we can resolve what is going on. support@sondehub.org")
 
-    # radiosonde_auto_rx - Block very old / bogus versions
+    # radiosonde_auto_rx - Block some bogus verions
     if telemetry["software_name"] == "radiosonde_auto_rx" and parse_threenumber_version(telemetry["software_version"]) == (1,6,0): 
         return ("drop", "")
 
