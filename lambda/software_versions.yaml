@@ -47,7 +47,10 @@ dxlAPRS-SHUE:
   removed_fields:
     - humidity
   types: 
-    <<: *allow_all_types
+    RS41: [1,1,3]
+    DFM:
+    M10:
+    M20:
   
 SondeMonitor:
   url: https://www.coaa.co.uk/sondemonitor.htm

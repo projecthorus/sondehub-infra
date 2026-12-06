@@ -213,7 +213,7 @@ class TestIngestion(unittest.TestCase):
         payload = copy.deepcopy(example_body)
         payload[0]["datetime"] = datetime.datetime.now(datetime.UTC).isoformat()
         payload[0]["software_name"] = "dxlAPRS-SHUE" 
-        payload[0]["software_version"] = "1.1.2"
+        payload[0]["software_version"] = "1.1.3"
         payload[0]["type"] = "RS41"
         payload[0]["serial"] = "X1234567"
         payload[0]["humidity"] = 10.0 # How do we test this has been removed?
@@ -228,9 +228,9 @@ class TestIngestion(unittest.TestCase):
         payload = copy.deepcopy(example_body)
         payload[0]["datetime"] = datetime.datetime.now(datetime.UTC).isoformat()
         payload[0]["software_name"] = "dxlAPRS-SHUE" 
-        payload[0]["software_version"] = "1.0.2"
-        payload[0]["type"] = "M10"
-        payload[0]["serial"] = "501-2-10443"
+        payload[0]["software_version"] = "1.1.2"
+        payload[0]["type"] = "RS41"
+        payload[0]["serial"] = "X1234567"
         output = lambda_handler(compress_payload(payload), fakeContext())
         sns.publish.assert_not_called()
         body_decode = json.loads(output["body"])

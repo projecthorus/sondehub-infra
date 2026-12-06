@@ -68,8 +68,10 @@ def is_min_version(software_name, software_version, radiosonde_type):
         return False
 
     min_version = software.types[radiosonde_type] or software.minimum_version
-    logging.warning(f"Software ({software_name}) is too old ({software_version}) for ({radiosonde_type}). Min version {min_version}")
-    return software.version_checker(software_version,min_version)
+    version_ok = software.version_checker(software_version,min_version)
+    if not version_ok:
+            logging.warning(f"Software ({software_name}) is too old ({software_version}) for ({radiosonde_type}). Min version {min_version}")
+    return version_ok
         
 
 
