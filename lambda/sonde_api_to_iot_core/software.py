@@ -1,5 +1,5 @@
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 import re 
 import logging
@@ -49,7 +49,7 @@ class Software():
     version_parser: function
     minimum_version: list | dict
     types: dict
-    removed_fields: Optional[list[str]] = None
+    removed_fields: list[str] = field(default_factory=list)
     url: Optional[str] = None
 
         

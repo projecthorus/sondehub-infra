@@ -14,7 +14,7 @@ CALLSIGN_BLOCK_LIST = ["CHANGEME_RDZTTGO", "14FRS119_LE JUDA", "CHANGEME"]
 
 import es
 
-from .software import software_versions, is_min_version, parse_threenumber_version
+from sonde_api_to_iot_core.software import software_versions, is_min_version, parse_threenumber_version
 
 
 # Setup SNS

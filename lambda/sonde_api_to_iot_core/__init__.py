@@ -392,11 +392,9 @@ def telemetry_filter(telemetry):
         return ("not_supported", f"{telemetry["software_name"]} versions ({telemetry["software_version"]}) for {telemetry["type"]} is to old.")
 
     # Remove any fields that we don't trust.
-    if software_versions[telemetry["software_name"]].removed_fields:
-        for _field in software_versions[telemetry["software_name"]].removed_fields:
-            if _field in telemetry:
-                telemetry.pop(_field)
-                print(f"Removed {_field}")
+    for _field in software_versions[telemetry["software_name"]].removed_fields:
+        if _field in telemetry:
+            telemetry.pop(_field)
 
     # Handle some mis-idenfications of DFM sonde types (typically this is from the abandoned dxlAPRS-SHUE software)
     if "DFM" in telemetry["type"]:
