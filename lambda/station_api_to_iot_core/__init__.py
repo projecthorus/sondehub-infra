@@ -14,6 +14,8 @@ CALLSIGN_BLOCK_LIST = ["CHANGEME_RDZTTGO", "14FRS119_LE JUDA", "CHANGEME"]
 
 import es
 
+from .software import software_versions, is_min_version, parse_threenumber_version
+
 
 # Setup SNS
 
@@ -66,29 +68,15 @@ def lambda_handler(event, context):
 
 
     # Software allow-list - run this before doing any of the other checks.
-    # This needs to be synced with the list in sonde_api_to_iot_core, so should probably live elsewhere.
-    allowed_sonde_software = [
-        "radiosonde_auto_rx",       # https://github.com/projecthorus/radiosonde_auto_rx/wiki
-        "rdzTTGOsonde",             # https://github.com/dl9rdz/rdz_ttgo_sonde
-        "dxlAPRS-SHUE",             # https://github.com/Eshco93/dxlAPRS-SHUE
-        "SondeMonitor",             # https://www.coaa.co.uk/sondemonitor.htm
-        "RS41Tracker",              # https://escursioni.altervista.org/Radiosonde/
-        "SDRangel",                 # https://www.sdrangel.org/
-        "OpenWebRX",                # https://github.com/luarvique/openwebrx
-        "DsRS41Tracker",            # https://github.com/novarobot/DsRS41Tracker
-        "OpenWXSDR",                # https://github.com/DL2MF/OpenWXSDR
-        "SondeFox",                 # (no link)
-        "rtlsdr_multisonde_go",     # (no link)
-        "gsnext-rdz",               # (no link)
-        "SondeChase"                # https://github.com/hieuha/CardputerZero-Sondechase
-    ]
-
-    if payload["software_name"] not in allowed_sonde_software:
+    # The list of allowed software and versions is now here: 
+    # https://github.com/projecthorus/sondehub-infra/blob/main/lambda/software_versions.yaml
+    if payload["software_name"] not in software_versions:
         if 'mobile' in payload and payload['mobile']:
             # Pass through mobile station data (chase cars)
             pass
         else:
             return {"statusCode": 403, "body": "This software is unknown to us! Please ask the software developer to refer to https://github.com/projecthorus/sondehub-infra/wiki/Sonde-Telemetry-Validation, then contact us at support@sondehub.org or on sondehub.org/go/discord for data validation."}
+
 
     # Bad SDRangel version uploading lister positions too often.
     if (

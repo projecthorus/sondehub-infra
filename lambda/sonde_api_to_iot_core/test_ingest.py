@@ -209,6 +209,21 @@ class TestIngestion(unittest.TestCase):
         self.assertEqual(output["body"], "^v^ telm logged")
         self.assertEqual(output["statusCode"], 200)
 
+    def test_good_dxlaprsshue_removed_field(self):
+        payload = copy.deepcopy(example_body)
+        payload[0]["datetime"] = datetime.datetime.now(datetime.UTC).isoformat()
+        payload[0]["software_name"] = "dxlAPRS-SHUE" 
+        payload[0]["software_version"] = "1.1.2"
+        payload[0]["type"] = "RS41"
+        payload[0]["serial"] = "X1234567"
+        payload[0]["humidity"] = 10.0 # How do we test this has been removed?
+        output = lambda_handler(compress_payload(payload), fakeContext())
+        sns.publish.assert_called()
+        self.assertEqual(output["body"], "^v^ telm logged")
+        self.assertEqual(output["statusCode"], 200)
+        sns_call = json.loads(zlib.decompress(base64.b64decode(sns.publish.call_args_list[0][1]['Message']), 16 + zlib.MAX_WBITS))
+        self.assertNotIn("humidity",sns_call[0])
+
     def test_bad_dxlaprsshue_payload(self):
         payload = copy.deepcopy(example_body)
         payload[0]["datetime"] = datetime.datetime.now(datetime.UTC).isoformat()
@@ -279,17 +294,17 @@ class TestIngestion(unittest.TestCase):
         self.assertEqual(body_decode["message"], "some or all payloads could not be processed")
 
     # OpenWXSDR version / type checks
-    # def test_good_openwxsdr_payload(self):
-    #     payload = copy.deepcopy(example_body)
-    #     payload[0]["datetime"] = datetime.datetime.now(datetime.UTC).isoformat()
-    #     payload[0]["software_name"] = "OpenWXSDR" 
-    #     payload[0]["software_version"] = "1.0.62"
-    #     payload[0]["type"] = "M20"
-    #     payload[0]["serial"] = "607-2-01073"
-    #     output = lambda_handler(compress_payload(payload), fakeContext())
-    #     sns.publish.assert_called()
-    #     self.assertEqual(output["body"], "^v^ telm logged")
-    #     self.assertEqual(output["statusCode"], 200)
+    def test_good_openwxsdr_payload(self):
+        payload = copy.deepcopy(example_body)
+        payload[0]["datetime"] = datetime.datetime.now(datetime.UTC).isoformat()
+        payload[0]["software_name"] = "OpenWXSDR" 
+        payload[0]["software_version"] = "1.0.62"
+        payload[0]["type"] = "M10"
+        payload[0]["serial"] = "501-2-10440"
+        output = lambda_handler(compress_payload(payload), fakeContext())
+        sns.publish.assert_called()
+        self.assertEqual(output["body"], "^v^ telm logged")
+        self.assertEqual(output["statusCode"], 200)
 
     # def test_good_openwxsdr_newer_payload(self):
     #     payload = copy.deepcopy(example_body)
