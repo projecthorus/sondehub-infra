@@ -133,3 +133,11 @@ SondeChase:
   types:
     RS41:
 
+sondeshow:
+  url: https://github.com/CALLm151/sondeshow
+  minimum_version: [1,2,0]
+  version_parser: threenumber_version
+  types:
+    RS41:
+    M10:
+    PS-15:
