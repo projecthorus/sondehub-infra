@@ -120,6 +120,22 @@ def upload(event, context):
                     "payload": payload
                 })
 
+            # Hide Horus Binary uploads for unknown software
+            # We allow anything using horusdemodlib internally, as long as it's included in the software_name field
+            if ('modulation' in payload) and ("HORUS" in payload['modulation'].upper()):
+                if 'software_name' in payload:
+                    if (payload['software_name'] not in ['Horus-GUI', 'horusdemodlib', 'webhorus']) and ('horusdemodlib') not in payload['software_name']:
+                        payload["telemetry_hidden"] = True
+                        warnings.append({
+                            "warning_message": f"Payload telemetry flagged as hidden due to an unknown decoder being used.",
+                        })
+
+                else:
+                    payload["telemetry_hidden"] = True
+                    warnings.append({
+                        "warning_message": f"Payload telemetry flagged as hidden due to an unknown decoder being used (software_name not provided).",
+                    })
+
             if "uploader_position" in payload:
                 if not payload["uploader_position"]:
                     payload.pop("uploader_position")
