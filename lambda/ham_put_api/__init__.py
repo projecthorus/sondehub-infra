@@ -149,8 +149,9 @@ def upload(event, context):
 
             to_sns.append(payload)
 
+    if len(to_sns) > 0:
+        post(to_sns)
 
-    post(to_sns)
     return errors, warnings
 def lambda_handler(event, context):
     try:

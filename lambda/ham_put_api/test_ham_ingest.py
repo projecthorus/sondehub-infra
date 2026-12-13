@@ -116,9 +116,7 @@ class TestHamIngestion(unittest.TestCase):
         body_decode = json.loads(output["body"])
         self.assertEqual(output["statusCode"], 202)
         self.assertEqual(body_decode["message"], "some or all payloads could not be processed or have warnings")
-        sns_call = json.loads(sns.publish.call_args_list[0][1]['Message'])
-        # This result in an empty array passed to publish
-        self.assertEqual(0, len(sns_call))
+        sns.publish.assert_not_called()
 
     def test_testing_payload_ham_payload(self):
         payload = copy.deepcopy(example_body)
@@ -131,6 +129,7 @@ class TestHamIngestion(unittest.TestCase):
         self.assertEqual(output["statusCode"], 202)
         self.assertEqual(body_decode["message"], "some or all payloads could not be processed or have warnings")
         self.assertEqual(body_decode["warnings"][0]["warning_message"], "Payload telemetry flagged as hidden due to a testing or default payload/uploader callsign being used.")
+        sns.publish.assert_called()
         sns_call = json.loads(sns.publish.call_args_list[0][1]['Message'])
         self.assertIn("telemetry_hidden", sns_call[0])
 
@@ -154,6 +153,7 @@ class TestHamIngestion(unittest.TestCase):
         self.assertEqual(output["statusCode"], 202)
         self.assertEqual(body_decode["message"], "some or all payloads could not be processed or have warnings")
         self.assertEqual(body_decode["warnings"][0]["warning_message"], "Payload telemetry flagged as hidden due to an unknown decoder being used.")
+        sns.publish.assert_called()
         sns_call = json.loads(sns.publish.call_args_list[0][1]['Message'])
         self.assertIn("telemetry_hidden", sns_call[0])
 
