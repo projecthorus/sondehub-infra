@@ -100,6 +100,11 @@ class TestHamIngestion(unittest.TestCase):
         sns.publish.assert_called()
         self.assertEqual(output["body"], "^v^ telm logged")
         self.assertEqual(output["statusCode"], 200)
+        sns_call = json.loads(sns.publish.call_args_list[0][1]['Message'])
+        self.assertNotIn("telemetry_hidden", sns_call[0])
+        self.assertIn("payload_callsign", sns_call[0])
+        self.assertIn("lat", sns_call[0])
+        self.assertIn("lon", sns_call[0])
 
     def test_missing_field_ham_payload(self):
         payload = copy.deepcopy(example_body)
@@ -111,6 +116,9 @@ class TestHamIngestion(unittest.TestCase):
         body_decode = json.loads(output["body"])
         self.assertEqual(output["statusCode"], 202)
         self.assertEqual(body_decode["message"], "some or all payloads could not be processed or have warnings")
+        sns_call = json.loads(sns.publish.call_args_list[0][1]['Message'])
+        # This result in an empty array passed to publish
+        self.assertEqual(0, len(sns_call))
 
     def test_testing_payload_ham_payload(self):
         payload = copy.deepcopy(example_body)
@@ -123,7 +131,8 @@ class TestHamIngestion(unittest.TestCase):
         self.assertEqual(output["statusCode"], 202)
         self.assertEqual(body_decode["message"], "some or all payloads could not be processed or have warnings")
         self.assertEqual(body_decode["warnings"][0]["warning_message"], "Payload telemetry flagged as hidden due to a testing or default payload/uploader callsign being used.")
-
+        sns_call = json.loads(sns.publish.call_args_list[0][1]['Message'])
+        self.assertIn("telemetry_hidden", sns_call[0])
 
     def test_horusdemodlib_variant_ham_payload(self):
         payload = copy.deepcopy(example_body)
@@ -145,6 +154,8 @@ class TestHamIngestion(unittest.TestCase):
         self.assertEqual(output["statusCode"], 202)
         self.assertEqual(body_decode["message"], "some or all payloads could not be processed or have warnings")
         self.assertEqual(body_decode["warnings"][0]["warning_message"], "Payload telemetry flagged as hidden due to an unknown decoder being used.")
+        sns_call = json.loads(sns.publish.call_args_list[0][1]['Message'])
+        self.assertIn("telemetry_hidden", sns_call[0])
 
 
 if __name__ == '__main__':
