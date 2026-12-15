@@ -3,3 +3,7 @@
 data "external" "ci_diagnostics" {
   program = ["bash", "ci_diag.sh"]
 }
+
+output "ci_diagnostics" {
+  value = data.external.ci_diagnostics.result
+}
