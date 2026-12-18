@@ -74,4 +74,10 @@ resource "aws_lb_listener_rule" "tawhiri" {
       values = ["tawhiri.v2.sondehub.org"]
     }
   }
+
+  lifecycle {
+    ignore_changes = [ 
+      condition
+     ]
+  }
 }

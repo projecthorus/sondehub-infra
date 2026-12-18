@@ -1374,6 +1374,12 @@ resource "aws_cloudfront_distribution" "api" {
   }
   http_version    = "http2"
   is_ipv6_enabled = true
+
+  lifecycle {
+    ignore_changes = [ 
+      origin
+     ]
+  }
 }
 
 
