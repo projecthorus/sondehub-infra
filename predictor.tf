@@ -51,6 +51,7 @@ data "aws_iam_policy_document" "predict_updater" {
     resources = [
       aws_secretsmanager_secret.mqtt.arn,
       aws_secretsmanager_secret.radiosondy.arn,
+      "arn:aws:secretsmanager:us-east-1:143841941773:secret:HEADERS-BuVSdU"
     ]
 
     actions = ["secretsmanager:GetSecretValue"]

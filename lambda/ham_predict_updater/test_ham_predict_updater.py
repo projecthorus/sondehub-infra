@@ -28,7 +28,7 @@ class MockHTTPS(object):
     logging.debug(object)
     def __init__(self, url):
         logging.debug(url)
-    def request(self,method, url):
+    def request(self,method, url, headers=None):
         pass
     def getresponse(self):
         return MockResponse()

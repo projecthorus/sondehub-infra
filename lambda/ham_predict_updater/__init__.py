@@ -58,6 +58,8 @@ setup = False
 import socket
 socket.setdefaulttimeout(1)
 
+HEADER_NAME = None
+HEADER_VALUE = None
 
 ## MQTT functions
 def connect():
@@ -306,7 +308,7 @@ def get_float_prediction(timestamp, latitude, longitude, altitude, current_rate=
     url = f"/api/v1/?launch_altitude={altitude}&launch_latitude={latitude}&launch_longitude={longitude}&launch_datetime={timestamp}&float_altitude={burst_altitude:.2f}&stop_datetime={(datetime.now(UTC) + timedelta(days=1)).replace(tzinfo=None).isoformat()}Z&ascent_rate={ascent_rate:.2f}&profile=float_profile"
     logging.debug(url)
     conn = http.client.HTTPSConnection(TAWHIRI_SERVER)
-    conn.request("GET", url)
+    conn.request("GET", url, headers={HEADER_NAME: HEADER_VALUE})
     res = conn.getresponse()
     data = res.read()
 
@@ -363,7 +365,7 @@ def get_standard_prediction(timestamp, latitude, longitude, altitude, current_ra
     url = f"/api/v1/?launch_latitude={latitude}&launch_longitude={longitude}&launch_datetime={timestamp}&launch_altitude={altitude:.2f}&ascent_rate={ascent_rate:.2f}&burst_altitude={burst_altitude:.2f}&descent_rate={descent_rate:.2f}"
     logging.debug(url)
     conn = http.client.HTTPSConnection(TAWHIRI_SERVER)
-    conn.request("GET", url)
+    conn.request("GET", url, headers={HEADER_NAME: HEADER_VALUE})
     res = conn.getresponse()
     data = res.read()
 
@@ -447,6 +449,11 @@ def bulk_upload_es(index_prefix,payloads):
 
 def predict(event, context):
     global setup
+    global HEADER_NAME
+    global HEADER_VALUE
+    if not HEADER_NAME:
+        HEADER_NAME = config_handler.get("HEADERS","HEADER_NAME")
+        HEADER_VALUE = config_handler.get("HEADERS","HEADER_VALUE")
     # Connect to MQTT
     if not setup:
         connect()

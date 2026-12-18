@@ -23,6 +23,8 @@ first_execution = True
 import socket
 socket.setdefaulttimeout(1)
 
+HEADER_NAME = None
+HEADER_VALUE = None
 
 ## MQTT functions
 def connect():
@@ -316,7 +318,7 @@ def get_standard_prediction(timestamp, latitude, longitude, altitude, current_ra
         url = f"/api/v1/?launch_latitude={latitude}&launch_longitude={longitude}&launch_datetime={timestamp}&launch_altitude={altitude:.2f}&ascent_rate={ascent_rate:.2f}&burst_altitude={burst_altitude:.2f}&descent_rate={descent_rate:.2f}"
         logging.debug(url)
         conn = http.client.HTTPSConnection("tawhiri.v2.sondehub.org")
-        conn.request("GET", url)
+        conn.request("GET", url, headers={HEADER_NAME: HEADER_VALUE})
         res = conn.getresponse()
         data = res.read()
 
@@ -376,7 +378,7 @@ def get_launch_estimate(timestamp, latitude, longitude, altitude, ascent_rate=PR
     url = f"/api/v1/?profile=reverse_profile&launch_latitude={latitude}&launch_longitude={longitude}&launch_datetime={timestamp}&launch_altitude={altitude:.2f}&ascent_rate={ascent_rate:.2f}"
     logging.debug(url)
     conn = http.client.HTTPSConnection("tawhiri.v2.sondehub.org")
-    conn.request("GET", url)
+    conn.request("GET", url, headers={HEADER_NAME: HEADER_VALUE})
     res = conn.getresponse()
     data = res.read()
 
@@ -481,6 +483,12 @@ def bulk_upload_es(index_prefix,payloads):
 
 def predict(event, context):
     global first_execution
+    global HEADER_NAME
+    global HEADER_VALUE
+    if not HEADER_NAME:
+        HEADER_NAME = config_handler.get("HEADERS","HEADER_NAME")
+        HEADER_VALUE = config_handler.get("HEADERS","HEADER_VALUE")
+    
     if first_execution:
         connect()
         first_execution = False
