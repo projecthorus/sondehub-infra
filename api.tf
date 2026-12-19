@@ -9,6 +9,7 @@ resource "aws_apigatewayv2_api" "main" {
     allow_credentials = false
     allow_headers = [
       "*",
+      "Authorization"
     ]
     allow_methods = [
       "*",
