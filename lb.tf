@@ -76,8 +76,8 @@ resource "aws_lb_listener_rule" "tawhiri" {
   }
 
   lifecycle {
-    ignore_changes = [ 
+    ignore_changes = [
       condition
-     ]
+    ]
   }
 }

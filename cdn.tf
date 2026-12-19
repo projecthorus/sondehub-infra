@@ -1376,9 +1376,9 @@ resource "aws_cloudfront_distribution" "api" {
   is_ipv6_enabled = true
 
   lifecycle {
-    ignore_changes = [ 
+    ignore_changes = [
       origin
-     ]
+    ]
   }
 }
 
