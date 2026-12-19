@@ -67,7 +67,7 @@ def sondeExists(serial):
         object.load()
         return True
     except botocore.exceptions.ClientError as e:
-        if e.response['Error']['Code'] == "404":
+        if e.response['Error']['Code'] in ["404", "403"]:
             return False
         else:
             # Something else has gone wrong.
