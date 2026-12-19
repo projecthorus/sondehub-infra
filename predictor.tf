@@ -344,9 +344,6 @@ resource "aws_ecs_task_definition" "tawhiri" {
   ]
   tags          = {}
   task_role_arn = aws_iam_role.ecs_execution.arn
-  runtime_platform {
-    cpu_architecture = "ARM64"
-  }
 
 
   volume {
