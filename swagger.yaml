@@ -16,7 +16,7 @@ schemes:
 paths:
   /amateur/telemetry:
     put:
-      summary: Upload Radiosonde Telemetry to Sondehub amateur database.
+      summary: Upload High-Altitude Balloon Telemetry to the SondeHub-Amateur database.
       tags:
         - amateur
       consumes:
@@ -27,7 +27,7 @@ paths:
         - in: header
           name: User-Agent
           type: string
-          description: "The software and version performing the telemetry upload, eg:  `autorx-1.4.1-beta5`"
+          description: "The software and version performing the telemetry upload, eg:  `horusdemodlib-v0.6.2`"
         - $ref: "#/parameters/input_amateur_payloads"
       responses:
         200:
@@ -35,11 +35,11 @@ paths:
         500:
           description: Other Server error (including malformed data submissions)
     get:
-      summary: Request Amateur Radiosonde Telemetry Data
+      summary: Request Amateur High-Altitude Balloon Telemetry Data
       tags:
         - amateur
       description: >
-        Use this to get the current state of all the radiosondes then use the realtime API to access streaming data. Do not regularly poll this endpoint, it is rate limited.
+        Use this to get the current state of all the amateur balloons then use the realtime websockets/MQTT feed to access streaming data. Do not regularly poll this endpoint, it is rate limited.
       produces:
         - "application/json"
       parameters:
@@ -77,11 +77,11 @@ paths:
             $ref: "#/definitions/amateur_query_results_format"
   /amateur/telemetry/{payload_callsign}:
     get:
-      summary: Request Amateur Radiosonde Telemetry Data
+      summary: Request Amateur High-Altitude Balloon Telemetry Data
       tags:
         - amateur
       description: >
-        Use this to get the current state of all the radiosondes then use the realtime API to access streaming data. Do not regularly poll this endpoint, it is rate limited.
+        Use this to get the current state of all the amateur balloons then use the realtime websockets/MQTT feed to access streaming data. Do not regularly poll this endpoint, it is rate limited.
       produces:
         - "application/json"
       parameters:
@@ -97,7 +97,7 @@ paths:
           format: date-time
         - in: path
           name: payload_callsign
-          description: Specific callsign to query (if wanted). Requests for data for a single sonde will return the highest time resolution data available.
+          description: Specific callsign to query (if wanted). Requests for data for a single callsign will return the highest time resolution data available.
           required: true
           type: string
         - in: query
@@ -113,7 +113,7 @@ paths:
             $ref: "#/definitions/amateur_query_full_results_format"
   /sondes/summary:
     get:
-      summary: Get summary sonde data
+      summary: Get summary sonde data. Do not regularly poll this API.
       consumes:
         - "application/json"
       produces:
@@ -261,7 +261,7 @@ paths:
     get:
       summary: Request Radiosonde Telemetry Data
       description: >
-        Use this to get the current state of all the radiosondes then use the realtime API to access streaming data. Do not regularly poll this endpoint, it is rate limited.
+        Use this to get the current state of all the radiosondes then use the realtime websockets/MQTT feed to access streaming data. Do not regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       produces:
         - "application/json"
       parameters:
@@ -299,7 +299,7 @@ paths:
             $ref: "#/definitions/sonde_query_results_format"
   /amateur:
     get:
-      summary: Request latest amateur payload data indexed by serial number, with options for position/distance based-filtering.
+      summary: Request latest amateur payload data indexed by serial number, with options for position/distance based-filtering. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       produces:
         - "application/json"
       tags:
@@ -329,7 +329,7 @@ paths:
             $ref: "#/definitions/amateur_telm_results_format"
   /sondes:
     get:
-      summary: Request latest sonde data indexed by serial number, with options for position/distance based-filtering.
+      summary: Request latest sonde data indexed by serial number, with options for position/distance based-filtering. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       produces:
         - "application/json"
       parameters:
@@ -357,7 +357,7 @@ paths:
             $ref: "#/definitions/sonde_telm_results_format"
   /sondes/site/{site}:
     get:
-      summary: Request latest sonde data indexed by serial number based on site ID
+      summary: Request latest sonde data indexed by serial number based on site ID. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       produces:
         - "application/json"
       parameters:
@@ -377,7 +377,7 @@ paths:
             $ref: "#/definitions/sonde_telm_results_format"
   /sonde/{serial}:
     get:
-      summary: Request telemetry data for an individual radiosonde
+      summary: Request telemetry data for an individual radiosonde. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       description: >
         Use this to request all available telemetry data for an individual radiosonde, specified by serial number.
       produces:
@@ -398,7 +398,7 @@ paths:
               $ref: "#/definitions/telemetry_format" 
   /amateur/listeners:
     put:
-      summary: 'Allows a station to upload their station information to the SondeHub database, for display on the SondeHub Tracker map. This endpoint can also be used to upload chase-car positions by setting the "mobile" setting to True'
+      summary: 'Allows a station to upload their station information to the SondeHub database, for display on the SondeHub-Amateur Tracker map. This endpoint can also be used to upload chase-car positions by setting the "mobile" setting to True'
       tags:
         - amateur
       consumes:
@@ -416,7 +416,7 @@ paths:
           description: Station Position successfully uploaded.
   /amateur/listeners/telemetry:
     get:
-      summary: Request Listener Telemetry Data
+      summary: Request Listener Telemetry Data. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       tags:
         - amateur
       description: >
@@ -468,7 +468,7 @@ paths:
           description: Station Position successfully uploaded.
   /listeners/telemetry:
     get:
-      summary: Request Listener Telemetry Data
+      summary: Request Listener Telemetry Data. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       description: >
         Use this to get the current listener (chase car / station) telemetry
       produces:
@@ -514,15 +514,15 @@ paths:
             $ref: "#/definitions/listener_stats"
   /sondes/websocket:
     get:
-      description: Gets a presigned URL for use in connecting to the MQTT websocket endpoint.
+      description: Gets a presigned URL for use in connecting to the MQTT websocket endpoint. This URL has not changed from wss://ws-reader.v2.sondehub.org/ in some time.
       produces:
         - "text/plain"
       responses:
         200:
-          description: A presigned URL for connecting to the websocket MQTT feed.
+          description: A presigned URL for connecting to the websocket MQTT feed. Currently fixed to: wss://ws-reader.v2.sondehub.org/
   /predictions:
     get:
-      description: Radiosonde landing predictions
+      description: Radiosonde landing predictions. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       produces:
         - "application/json"
       parameters:
@@ -549,7 +549,7 @@ paths:
             $ref: "#/definitions/predictions" 
   /predictions/reverse:
     get:
-      description: Radiosonde launch site predictions
+      description: Radiosonde launch site predictions. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       produces:
         - "application/json"
       parameters:
@@ -592,7 +592,7 @@ paths:
         500:
           description: Other Server error (including malformed data submissions)
     get:
-      summary: Request Recovery Data
+      summary: Request Recovery Data. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
       description: >
         Use this to get the recovery data 
       produces:
