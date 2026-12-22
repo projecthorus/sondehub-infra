@@ -142,3 +142,12 @@ sondeshow:
     M10:
     M20:
     PS-15:
+
+xng:
+  url: https://github.com/airframesio/xng
+  minimum_version: [0,43,2]
+  version_parser: threenumber_version
+  removed_fields:
+    - rssi
+  types:
+    DFM:
