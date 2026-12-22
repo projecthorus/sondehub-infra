@@ -514,12 +514,12 @@ paths:
             $ref: "#/definitions/listener_stats"
   /sondes/websocket:
     get:
-      description: Gets a presigned URL for use in connecting to the MQTT websocket endpoint. This URL has not changed from wss://ws-reader.v2.sondehub.org/ in some time.
+      description: Gets a presigned URL for use in connecting to the MQTT websocket endpoint. Use this endpoint to discover where to connect to MQTT
       produces:
         - "text/plain"
       responses:
         200:
-          description: A presigned URL for connecting to the websocket MQTT feed. Currently fixed to: wss://ws-reader.v2.sondehub.org/
+          description: A presigned URL for connecting to the websocket MQTT feed.
   /predictions:
     get:
       description: Radiosonde landing predictions. DO NOT regularly poll this endpoint, it is rate limited. Poll once, then use the MQTT feed for live updates.
