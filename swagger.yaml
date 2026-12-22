@@ -14,6 +14,16 @@ basePath: "/"
 schemes:
 - "https"
 paths:
+  /sondes/websocket:
+    get:
+      summary: A legacy API to obtain the current websocket server URL.
+      description: >
+        This legacy API was used to obtain the current MQTT-via-websockets URL. This URL has not changed from wss://ws-reader.v2.sondehub.org/ in some time.
+      produces:
+        - "text/plain"
+      responses:
+        200:
+          description: Returns the current websocket url. Fixed to: wss://ws-reader.v2.sondehub.org/
   /amateur/telemetry:
     put:
       summary: Upload High-Altitude Balloon Telemetry to the SondeHub-Amateur database.
