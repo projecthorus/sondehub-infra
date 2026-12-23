@@ -151,3 +151,12 @@ xng:
     - rssi
   types:
     DFM:
+
+OnAir-SDR:
+  url: https://github.com/adswill/OnAir-SDR
+  minimum_version: [5,6,0]
+  version_parser: threenumber_version
+  removed_fields:
+    - snr
+  types:
+    RS41:
