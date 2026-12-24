@@ -142,3 +142,22 @@ sondeshow:
     M10:
     M20:
     PS-15:
+
+xng:
+  url: https://github.com/airframesio/xng
+  minimum_version: [0,44,0]
+  version_parser: threenumber_version
+  removed_fields:
+    - rssi
+  types:
+    DFM:
+    RS41:
+
+OnAir-SDR:
+  url: https://github.com/adswill/OnAir-SDR
+  minimum_version: [5,7,0]
+  version_parser: threenumber_version
+  removed_fields:
+    - snr
+  types:
+    RS41:
