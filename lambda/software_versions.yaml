@@ -151,6 +151,7 @@ xng:
     - rssi
   types:
     DFM:
+    RS41:
 
 OnAir-SDR:
   url: https://github.com/adswill/OnAir-SDR
